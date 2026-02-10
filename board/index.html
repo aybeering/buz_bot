@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Benchmark QA Observatory Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-layer"></div>
+    <div class="grid-layer"></div>
+
+    <main class="shell">
+      <header class="hero panel">
+        <p class="eyebrow">Benchmark QA Observatory</p>
+        <h1>版本回归监测组件画布</h1>
+        <p class="subtitle">
+          基于 Observable 的前端原型页。用于快速挑选你最终 dashboard 要用的模块，当前数据为演示模拟数据。
+        </p>
+        <p class="hero-link-row">
+          <a class="hero-link" href="./theme-picker/index.html">打开黑色 Geek 配色实验室</a>
+          <a class="hero-link" href="./observable-components/index.html">打开 Observable 组件大全</a>
+          <a class="hero-link" href="./final-monitor/index.html">打开最终监测面板</a>
+        </p>
+      </header>
+
+      <section class="toolbar panel">
+        <div class="control">
+          <label for="versionSelect">候选版本</label>
+          <select id="versionSelect"></select>
+        </div>
+        <div class="control">
+          <label for="suiteSelect">测试域过滤</label>
+          <select id="suiteSelect"></select>
+        </div>
+        <div class="control">
+          <label for="thresholdRange">告警阈值 (delta points)</label>
+          <div class="range-wrap">
+            <input id="thresholdRange" type="range" min="1" max="12" value="5" />
+            <span id="thresholdValue">5</span>
+          </div>
+        </div>
+        <div class="control control-inline">
+          <label class="switch">
+            <input id="stableOnly" type="checkbox" />
+            <span>仅看稳定样本</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="selection panel">
+        <div class="selection-head">
+          <h2>已选组件</h2>
+          <span id="selectionCount">0 / 10</span>
+        </div>
+        <div id="selectionList" class="selection-list"></div>
+      </section>
+
+      <section id="componentGrid" class="component-grid"></section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

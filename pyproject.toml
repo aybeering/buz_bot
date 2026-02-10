@@ -1,0 +1,32 @@
+[project]
+name = "bechmark-v2"
+version = "0.1.0"
+description = "Crypto news agent and communication API"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "langgraph>=0.2.0",
+  "langchain-openai>=0.2.0",
+  "tavily-python>=0.5.0",
+  "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+  ".",
+  "agent",
+]
+testpaths = [
+  "api/tests",
+  "agent/tests",
+]
+markers = [
+  "live: online integration tests requiring OPENAI_CODE_* configuration.",
+]
+
+[tool.uv]
+package = false

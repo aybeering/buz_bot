@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Benchmark QA Final Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;700;800&family=Sora:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="monitor">
+      <header class="hero panel">
+        <div>
+          <p class="kicker">Final Monitor</p>
+          <h1>Benchmark QA 最终监测面板</h1>
+          <p class="subtitle">Mono Contrast 固定主题，近 50 次批量运行（9 modules）质量与告警联动监控。</p>
+        </div>
+        <div class="hero-links">
+          <a href="../index.html">组件画布</a>
+          <a href="../theme-picker/index.html">配色实验室</a>
+          <a href="../observable-components/index.html">组件大全</a>
+        </div>
+      </header>
+
+      <section id="warningBar" class="warning-bar"></section>
+
+      <section class="panel card">
+        <div class="card-head">
+          <h2>KPI 总览条</h2>
+        </div>
+        <div id="kpiStrip"></div>
+      </section>
+
+      <section class="grid-two">
+        <article class="panel card">
+          <div class="card-head">
+            <h2>总告警图（9 Modules 聚合）</h2>
+          </div>
+          <div id="alertChart" class="plot"></div>
+        </article>
+
+        <article class="panel card">
+          <div class="card-head">
+            <h2>线性质量趋势图（告警震荡）</h2>
+          </div>
+          <div id="qualityTrendChart" class="plot"></div>
+        </article>
+      </section>
+
+      <section class="grid-two">
+        <article class="panel card">
+          <div class="card-head">
+            <h2>100% 堆叠面积图（四类运行状态）</h2>
+          </div>
+          <div id="statusAreaChart" class="plot"></div>
+        </article>
+
+        <article class="panel card">
+          <div class="card-head">
+            <h2>Treemap / Mosaic（四类累计占比）</h2>
+          </div>
+          <div id="statusMosaic" class="mosaic-wrap"></div>
+        </article>
+      </section>
+
+      <section class="panel card">
+        <div class="card-head">
+          <h2>批量测试明细表（run × module）</h2>
+        </div>
+        <div id="detailTable"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

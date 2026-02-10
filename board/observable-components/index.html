@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Observable Components Atlas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;700;800&family=Sora:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="atlas">
+      <header class="hero panel">
+        <div>
+          <p class="kicker">Observable Atlas</p>
+          <h1>Observable 组件大全</h1>
+          <p class="subtitle">用于挑选 dashboard 组件。这里集中演示 Observable Plot + 原生前端可实现的大部分常见组件。</p>
+        </div>
+        <div class="hero-links">
+          <a href="../index.html">返回组件画布</a>
+          <a href="../theme-picker/index.html">配色实验室</a>
+          <a href="../final-monitor/index.html">最终监测面板</a>
+        </div>
+      </header>
+
+      <section class="controls panel">
+        <div class="control">
+          <label for="searchInput">搜索组件</label>
+          <input id="searchInput" type="text" placeholder="例如：heatmap / 表格 / funnel" />
+        </div>
+        <div class="control">
+          <label for="categorySelect">类别</label>
+          <select id="categorySelect">
+            <option value="all">全部类别</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="densitySelect">密度</label>
+          <select id="densitySelect">
+            <option value="normal">Normal</option>
+            <option value="compact">Compact</option>
+          </select>
+        </div>
+        <div class="meta">
+          <span id="resultCount"></span>
+        </div>
+      </section>
+
+      <section id="componentGrid" class="component-grid"></section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
