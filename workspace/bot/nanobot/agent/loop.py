@@ -20,6 +20,7 @@ from nanobot.agent.tools.spawn import SpawnTool
 from nanobot.agent.tools.cron import CronTool
 from nanobot.agent.subagent import SubagentManager
 from nanobot.session.manager import SessionManager
+from nanobot.runtime_paths import ALLOWED_ROOTS, WORKSPACE_ROOT
 
 
 class AgentLoop:
@@ -51,25 +52,26 @@ class AgentLoop:
         from nanobot.cron.service import CronService
         self.bus = bus
         self.provider = provider
-        self.workspace = workspace
+        self.workspace = WORKSPACE_ROOT
         self.model = model or provider.get_default_model()
         self.max_iterations = max_iterations
         self.brave_api_key = brave_api_key
         self.exec_config = exec_config or ExecToolConfig()
         self.cron_service = cron_service
-        self.restrict_to_workspace = restrict_to_workspace
+        self.restrict_to_workspace = True
+        self.allowed_roots = ALLOWED_ROOTS
         
-        self.context = ContextBuilder(workspace)
-        self.sessions = session_manager or SessionManager(workspace)
+        self.context = ContextBuilder(self.workspace)
+        self.sessions = session_manager or SessionManager(self.workspace)
         self.tools = ToolRegistry()
         self.subagents = SubagentManager(
             provider=provider,
-            workspace=workspace,
+            workspace=self.workspace,
             bus=bus,
             model=self.model,
             brave_api_key=brave_api_key,
             exec_config=self.exec_config,
-            restrict_to_workspace=restrict_to_workspace,
+            restrict_to_workspace=True,
         )
         
         self._running = False
@@ -77,18 +79,17 @@ class AgentLoop:
     
     def _register_default_tools(self) -> None:
         """Register the default set of tools."""
-        # File tools (restrict to workspace if configured)
-        allowed_dir = self.workspace if self.restrict_to_workspace else None
-        self.tools.register(ReadFileTool(allowed_dir=allowed_dir))
-        self.tools.register(WriteFileTool(allowed_dir=allowed_dir))
-        self.tools.register(EditFileTool(allowed_dir=allowed_dir))
-        self.tools.register(ListDirTool(allowed_dir=allowed_dir))
+        # File tools (hard-isolated to allowed roots)
+        self.tools.register(ReadFileTool(allowed_roots=self.allowed_roots))
+        self.tools.register(WriteFileTool(allowed_roots=self.allowed_roots))
+        self.tools.register(EditFileTool(allowed_roots=self.allowed_roots))
+        self.tools.register(ListDirTool(allowed_roots=self.allowed_roots))
         
         # Shell tool
         self.tools.register(ExecTool(
             working_dir=str(self.workspace),
             timeout=self.exec_config.timeout,
-            restrict_to_workspace=self.restrict_to_workspace,
+            allowed_roots=self.allowed_roots,
         ))
         
         # Web tools

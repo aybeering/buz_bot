@@ -10,7 +10,7 @@
  *   npm run build && npm start
  *   
  * Or with custom settings:
- *   BRIDGE_PORT=3001 AUTH_DIR=~/.nanobot/whatsapp npm start
+ *   BRIDGE_PORT=3001 AUTH_DIR=../.nanobot/whatsapp-auth npm start
  */
 
 // Polyfill crypto for Baileys in ESM
@@ -20,11 +20,14 @@ if (!globalThis.crypto) {
 }
 
 import { BridgeServer } from './server.js';
-import { homedir } from 'os';
-import { join } from 'path';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const PORT = parseInt(process.env.BRIDGE_PORT || '3001', 10);
-const AUTH_DIR = process.env.AUTH_DIR || join(homedir(), '.nanobot', 'whatsapp-auth');
+const AUTH_DIR = process.env.AUTH_DIR || resolve(__dirname, '..', '..', '..', '.nanobot', 'whatsapp-auth');
 
 console.log('🐈 nanobot WhatsApp Bridge');
 console.log('========================\n');

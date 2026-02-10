@@ -22,13 +22,13 @@ We aim to respond to security reports within 48 hours.
 
 ```bash
 # ✅ Good: Store in config file with restricted permissions
-chmod 600 ~/.nanobot/config.json
+chmod 600 ../.nanobot/config.json
 
 # ❌ Bad: Hardcoding keys in code or committing them
 ```
 
 **Recommendations:**
-- Store API keys in `~/.nanobot/config.json` with file permissions set to `0600`
+- Store API keys in `../.nanobot/config.json` with file permissions set to `0600`
 - Consider using environment variables for sensitive keys
 - Use OS keyring/credential manager for production deployments
 - Rotate API keys regularly
@@ -62,7 +62,8 @@ chmod 600 ~/.nanobot/config.json
 
 ### 3. Shell Command Execution
 
-The `exec` tool can execute shell commands. While dangerous command patterns are blocked, you should:
+The `exec` tool keeps full shell capabilities (pipes, redirects, chaining),
+but enforces strict path isolation.
 
 - ✅ Review all tool usage in agent logs
 - ✅ Understand what commands the agent is running
@@ -71,12 +72,10 @@ The `exec` tool can execute shell commands. While dangerous command patterns are
 - ❌ Don't disable security checks
 - ❌ Don't run on systems with sensitive data without careful review
 
-**Blocked patterns:**
-- `rm -rf /` - Root filesystem deletion
-- Fork bombs
-- Filesystem formatting (`mkfs.*`)
-- Raw disk writes
-- Other destructive operations
+**Path isolation rules:**
+- `working_dir` must stay inside allowlisted roots (`bot/` + `../`)
+- Statically visible path arguments/redirect targets outside allowlisted roots are blocked
+- Dynamic runtime expansion (e.g. env var/command substitution) is not fully analyzable at app level
 
 ### 4. File System Access
 
@@ -97,7 +96,7 @@ File operations have path traversal protection, but:
 **WhatsApp Bridge:**
 - The bridge runs on `localhost:3001` by default
 - If exposing to network, use proper authentication and TLS
-- Keep authentication data in `~/.nanobot/whatsapp-auth` secure (mode 0700)
+- Keep authentication data in `../.nanobot/whatsapp-auth` secure (mode 0700)
 
 ### 6. Dependency Security
 
@@ -144,15 +143,15 @@ For production use:
 
 3. **Set Proper Permissions**
    ```bash
-   chmod 700 ~/.nanobot
-   chmod 600 ~/.nanobot/config.json
-   chmod 700 ~/.nanobot/whatsapp-auth
+   chmod 700 ../.nanobot
+   chmod 600 ../.nanobot/config.json
+   chmod 700 ../.nanobot/whatsapp-auth
    ```
 
 4. **Enable Logging**
    ```bash
    # Configure log monitoring
-   tail -f ~/.nanobot/logs/nanobot.log
+   tail -f ../.nanobot/logs/nanobot.log
    ```
 
 5. **Use Rate Limiting**
@@ -185,7 +184,7 @@ For production use:
 
 - **Logs may contain sensitive information** - secure log files appropriately
 - **LLM providers see your prompts** - review their privacy policies
-- **Chat history is stored locally** - protect the `~/.nanobot` directory
+- **Chat history is stored locally** - protect the `../.nanobot` directory
 - **API keys are in plain text** - use OS keyring for production
 
 ### 10. Incident Response
@@ -195,7 +194,7 @@ If you suspect a security breach:
 1. **Immediately revoke compromised API keys**
 2. **Review logs for unauthorized access**
    ```bash
-   grep "Access denied" ~/.nanobot/logs/nanobot.log
+   grep "Access denied" ../.nanobot/logs/nanobot.log
    ```
 3. **Check for unexpected file modifications**
 4. **Rotate all credentials**
@@ -208,7 +207,8 @@ If you suspect a security breach:
 
 ✅ **Input Validation**
 - Path traversal protection on file operations
-- Dangerous command pattern detection
+- Fixed dual-root allowlist (`bot/` + `../`)
+- Static path isolation checks for `exec` commands
 - Input length limits on HTTP requests
 
 ✅ **Authentication**
@@ -233,7 +233,7 @@ If you suspect a security breach:
 1. **No Rate Limiting** - Users can send unlimited messages (add your own if needed)
 2. **Plain Text Config** - API keys stored in plain text (use keyring for production)
 3. **No Session Management** - No automatic session expiry
-4. **Limited Command Filtering** - Only blocks obvious dangerous patterns
+4. **Static Path Analysis Limits** - Runtime-expanded shell paths may not be fully visible pre-execution
 5. **No Audit Trail** - Limited security event logging (enhance as needed)
 
 ## Security Checklist

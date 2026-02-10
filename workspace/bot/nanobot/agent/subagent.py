@@ -15,6 +15,7 @@ from nanobot.agent.tools.registry import ToolRegistry
 from nanobot.agent.tools.filesystem import ReadFileTool, WriteFileTool, ListDirTool
 from nanobot.agent.tools.shell import ExecTool
 # from nanobot.agent.tools.web import WebSearchTool, WebFetchTool
+from nanobot.runtime_paths import ALLOWED_ROOTS, WORKSPACE_ROOT
 
 
 class SubagentManager:
@@ -38,12 +39,13 @@ class SubagentManager:
     ):
         from nanobot.config.schema import ExecToolConfig
         self.provider = provider
-        self.workspace = workspace
+        self.workspace = WORKSPACE_ROOT
         self.bus = bus
         self.model = model or provider.get_default_model()
         self.brave_api_key = brave_api_key
         self.exec_config = exec_config or ExecToolConfig()
-        self.restrict_to_workspace = restrict_to_workspace
+        self.restrict_to_workspace = True
+        self.allowed_roots = ALLOWED_ROOTS
         self._running_tasks: dict[str, asyncio.Task[None]] = {}
     
     async def spawn(
@@ -98,14 +100,13 @@ class SubagentManager:
         try:
             # Build subagent tools (no message tool, no spawn tool)
             tools = ToolRegistry()
-            allowed_dir = self.workspace if self.restrict_to_workspace else None
-            tools.register(ReadFileTool(allowed_dir=allowed_dir))
-            tools.register(WriteFileTool(allowed_dir=allowed_dir))
-            tools.register(ListDirTool(allowed_dir=allowed_dir))
+            tools.register(ReadFileTool(allowed_roots=self.allowed_roots))
+            tools.register(WriteFileTool(allowed_roots=self.allowed_roots))
+            tools.register(ListDirTool(allowed_roots=self.allowed_roots))
             tools.register(ExecTool(
                 working_dir=str(self.workspace),
                 timeout=self.exec_config.timeout,
-                restrict_to_workspace=self.restrict_to_workspace,
+                allowed_roots=self.allowed_roots,
             ))
             ## tools.register(WebSearchTool(api_key=self.brave_api_key))
             ## tools.register(WebFetchTool())

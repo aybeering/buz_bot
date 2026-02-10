@@ -92,7 +92,7 @@ pip install nanobot-ai
 ## 🚀 Quick Start
 
 > [!TIP]
-> Set your API key in `~/.nanobot/config.json`.
+> Set your API key in `../.nanobot/config.json` (relative to `bot/`).
 > Get API keys: [OpenRouter](https://openrouter.ai/keys) (Global) · [DashScope](https://dashscope.console.aliyun.com) (Qwen) · [Brave Search](https://brave.com/search/api/) (optional, for web search)
 
 **1. Initialize**
@@ -101,7 +101,7 @@ pip install nanobot-ai
 nanobot onboard
 ```
 
-**2. Configure** (`~/.nanobot/config.json`)
+**2. Configure** (`../.nanobot/config.json`)
 
 For OpenRouter - recommended for global users:
 ```json
@@ -137,7 +137,7 @@ Run nanobot with your own local models using vLLM or any OpenAI-compatible serve
 vllm serve meta-llama/Llama-3.1-8B-Instruct --port 8000
 ```
 
-**2. Configure** (`~/.nanobot/config.json`)
+**2. Configure** (`../.nanobot/config.json`)
 
 ```json
 {
@@ -374,7 +374,7 @@ nanobot gateway
 
 ## ⚙️ Configuration
 
-Config file: `~/.nanobot/config.json`
+Config file: `../.nanobot/config.json` (relative to `bot/`)
 
 ### Providers
 
@@ -443,11 +443,11 @@ That's it! Environment variables, model prefixing, config matching, and `nanobot
 ### Security
 
 > [!TIP]
-> For production deployments, set `"restrictToWorkspace": true` in your config to sandbox the agent.
+> nanobot now enforces hard path isolation by default: only `bot/` and `../` are accessible.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `tools.restrictToWorkspace` | `false` | When `true`, restricts **all** agent tools (shell, file read/write/edit, list) to the workspace directory. Prevents path traversal and out-of-scope access. |
+| `tools.restrictToWorkspace` | `false` | Deprecated. Runtime now enforces fixed dual-root isolation (`bot/` + `../`) regardless of this setting. |
 | `channels.*.allowFrom` | `[]` (allow all) | Whitelist of user IDs. Empty = allow everyone; non-empty = only listed users can interact. |
 
 
@@ -483,7 +483,7 @@ nanobot cron remove <job_id>
 ## 🐳 Docker
 
 > [!TIP]
-> The `-v ~/.nanobot:/root/.nanobot` flag mounts your local config directory into the container, so your config and workspace persist across container restarts.
+> Mount the parent directory (`..`) to preserve runtime data at `../.nanobot`.
 
 Build and run nanobot in a container:
 
@@ -492,17 +492,17 @@ Build and run nanobot in a container:
 docker build -t nanobot .
 
 # Initialize config (first time only)
-docker run -v ~/.nanobot:/root/.nanobot --rm nanobot onboard
+docker run -v "$(pwd)/..:/workspace" --rm nanobot onboard
 
 # Edit config on host to add API keys
-vim ~/.nanobot/config.json
+vim ../.nanobot/config.json
 
 # Run gateway (connects to Telegram/WhatsApp)
-docker run -v ~/.nanobot:/root/.nanobot -p 18790:18790 nanobot gateway
+docker run -v "$(pwd)/..:/workspace" -p 18790:18790 nanobot gateway
 
 # Or run a single command
-docker run -v ~/.nanobot:/root/.nanobot --rm nanobot agent -m "Hello!"
-docker run -v ~/.nanobot:/root/.nanobot --rm nanobot status
+docker run -v "$(pwd)/..:/workspace" --rm nanobot agent -m "Hello!"
+docker run -v "$(pwd)/..:/workspace" --rm nanobot status
 ```
 
 ## 📁 Project Structure

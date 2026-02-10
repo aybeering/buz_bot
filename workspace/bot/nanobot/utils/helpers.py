@@ -3,6 +3,8 @@
 from pathlib import Path
 from datetime import datetime
 
+from nanobot.runtime_paths import DATA_ROOT, WORKSPACE_ROOT, ensure_runtime_dirs
+
 
 def ensure_dir(path: Path) -> Path:
     """Ensure a directory exists, creating it if necessary."""
@@ -11,8 +13,9 @@ def ensure_dir(path: Path) -> Path:
 
 
 def get_data_path() -> Path:
-    """Get the nanobot data directory (~/.nanobot)."""
-    return ensure_dir(Path.home() / ".nanobot")
+    """Get the nanobot data directory inside workspace (.nanobot)."""
+    ensure_runtime_dirs()
+    return ensure_dir(DATA_ROOT)
 
 
 def get_workspace_path(workspace: str | None = None) -> Path:
@@ -20,16 +23,14 @@ def get_workspace_path(workspace: str | None = None) -> Path:
     Get the workspace path.
     
     Args:
-        workspace: Optional workspace path. Defaults to ~/.nanobot/workspace.
+        workspace: Deprecated. Workspace is fixed to ..
     
     Returns:
-        Expanded and ensured workspace path.
+        Ensured workspace path.
     """
-    if workspace:
-        path = Path(workspace).expanduser()
-    else:
-        path = Path.home() / ".nanobot" / "workspace"
-    return ensure_dir(path)
+    _ = workspace  # kept for backward compatibility
+    ensure_runtime_dirs()
+    return ensure_dir(WORKSPACE_ROOT)
 
 
 def get_sessions_path() -> Path:

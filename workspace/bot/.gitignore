@@ -18,3 +18,7 @@ __pycache__/
 poetry.lock
 .pytest_cache/
 tests/
+!tests/
+tests/*
+!tests/test_exec_guard.py
+!tests/test_path_isolation.py

@@ -1,24 +1,22 @@
 """File system tools: read, write, edit."""
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from nanobot.agent.tools.base import Tool
+from nanobot.runtime_paths import ALLOWED_ROOTS, resolve_allowed_path
 
 
-def _resolve_path(path: str, allowed_dir: Path | None = None) -> Path:
-    """Resolve path and optionally enforce directory restriction."""
-    resolved = Path(path).expanduser().resolve()
-    if allowed_dir and not str(resolved).startswith(str(allowed_dir.resolve())):
-        raise PermissionError(f"Path {path} is outside allowed directory {allowed_dir}")
-    return resolved
+def _resolve_path(path: str, allowed_roots: Sequence[Path] | None = None) -> Path:
+    """Resolve path and enforce allowlisted roots."""
+    return resolve_allowed_path(path, allowed_roots=allowed_roots or ALLOWED_ROOTS)
 
 
 class ReadFileTool(Tool):
     """Tool to read file contents."""
     
-    def __init__(self, allowed_dir: Path | None = None):
-        self._allowed_dir = allowed_dir
+    def __init__(self, allowed_roots: Sequence[Path] | None = None):
+        self._allowed_roots = tuple(allowed_roots or ALLOWED_ROOTS)
 
     @property
     def name(self) -> str:
@@ -43,7 +41,7 @@ class ReadFileTool(Tool):
     
     async def execute(self, path: str, **kwargs: Any) -> str:
         try:
-            file_path = _resolve_path(path, self._allowed_dir)
+            file_path = _resolve_path(path, self._allowed_roots)
             if not file_path.exists():
                 return f"Error: File not found: {path}"
             if not file_path.is_file():
@@ -60,8 +58,8 @@ class ReadFileTool(Tool):
 class WriteFileTool(Tool):
     """Tool to write content to a file."""
     
-    def __init__(self, allowed_dir: Path | None = None):
-        self._allowed_dir = allowed_dir
+    def __init__(self, allowed_roots: Sequence[Path] | None = None):
+        self._allowed_roots = tuple(allowed_roots or ALLOWED_ROOTS)
 
     @property
     def name(self) -> str:
@@ -90,7 +88,7 @@ class WriteFileTool(Tool):
     
     async def execute(self, path: str, content: str, **kwargs: Any) -> str:
         try:
-            file_path = _resolve_path(path, self._allowed_dir)
+            file_path = _resolve_path(path, self._allowed_roots)
             file_path.parent.mkdir(parents=True, exist_ok=True)
             file_path.write_text(content, encoding="utf-8")
             return f"Successfully wrote {len(content)} bytes to {path}"
@@ -103,8 +101,8 @@ class WriteFileTool(Tool):
 class EditFileTool(Tool):
     """Tool to edit a file by replacing text."""
     
-    def __init__(self, allowed_dir: Path | None = None):
-        self._allowed_dir = allowed_dir
+    def __init__(self, allowed_roots: Sequence[Path] | None = None):
+        self._allowed_roots = tuple(allowed_roots or ALLOWED_ROOTS)
 
     @property
     def name(self) -> str:
@@ -137,7 +135,7 @@ class EditFileTool(Tool):
     
     async def execute(self, path: str, old_text: str, new_text: str, **kwargs: Any) -> str:
         try:
-            file_path = _resolve_path(path, self._allowed_dir)
+            file_path = _resolve_path(path, self._allowed_roots)
             if not file_path.exists():
                 return f"Error: File not found: {path}"
             
@@ -164,8 +162,8 @@ class EditFileTool(Tool):
 class ListDirTool(Tool):
     """Tool to list directory contents."""
     
-    def __init__(self, allowed_dir: Path | None = None):
-        self._allowed_dir = allowed_dir
+    def __init__(self, allowed_roots: Sequence[Path] | None = None):
+        self._allowed_roots = tuple(allowed_roots or ALLOWED_ROOTS)
 
     @property
     def name(self) -> str:
@@ -190,7 +188,7 @@ class ListDirTool(Tool):
     
     async def execute(self, path: str, **kwargs: Any) -> str:
         try:
-            dir_path = _resolve_path(path, self._allowed_dir)
+            dir_path = _resolve_path(path, self._allowed_roots)
             if not dir_path.exists():
                 return f"Error: Directory not found: {path}"
             if not dir_path.is_dir():
